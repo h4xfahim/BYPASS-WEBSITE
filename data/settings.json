@@ -1,0 +1,11 @@
+{
+  "toast_denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]",
+  "denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]\n[C8D2DC]CONTACT SUPPORT TO ACTIVATE ACCESS[-]",
+  "hippo_banner_text": "ENCRYPTEX BYPASS ACTIVE",
+  "banner_url": "https://i.ibb.co.com/Sw3ZsZ0B/ee13b39e-5957-45fa-9a55-25be27595f73.png",
+  "mail_title": "[FFD700][B]ENCRYPTEX PROTECTION",
+  "mail_body": "Welcome to EncryptX Bypass!\n\nYour UID is verified and active.\nProtection status: Mobile emulation + Secure routing active.\n\nPlay safe and dominate!",
+  "mail_ob": "OB56",
+  "discord_url": "https://discord.gg/ae9NXWdTpm",
+  "tiktok_url": "https://www.tiktok.com/@encryptx.official"
+}

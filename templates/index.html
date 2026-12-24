@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENCRYPTEX BYPASS — UID Whitelist Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: rgba(14, 18, 30, 0.72);
+      --card-hover: rgba(20, 26, 44, 0.88);
+      --border: rgba(99, 102, 241, 0.22);
+      --border-glow: rgba(34, 211, 238, 0.55);
+      --cyan: #22d3ee;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Lightweight GPU-friendly Ambient Background (60fps, zero lag) */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: -2;
+      background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 85%);
+    }
+
+    .orb {
+      position: fixed; border-radius: 50%; z-index: -1;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 560px; height: 560px; top: -160px; left: -140px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, transparent 70%);
+    }
+    .orb-2 {
+      width: 520px; height: 520px; bottom: -160px; right: -120px;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.22) 0%, transparent 70%);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 28px;
+      padding: 20px 24px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 20px; color: #05070e;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.45);
+      animation: iconGlow 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes iconGlow {
+      from { box-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
+      to   { box-shadow: 0 0 30px rgba(99, 102, 241, 0.65); }
+    }
+    .brand h1 {
+      font-size: 20px; font-weight: 800; letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border: none; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px;
+      padding: 10px 16px; border-radius: 12px;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      color: #060913;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.28);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(34, 211, 238, 0.45);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: var(--border-glow);
+      transform: translateY(-1px);
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      padding: 7px 12px; font-size: 12.5px; border-radius: 10px;
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.26);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      position: relative; overflow: hidden; border-radius: 20px;
+      border: 1px solid var(--border); margin-bottom: 22px;
+      background: linear-gradient(135deg, rgba(16, 22, 40, 0.9), rgba(10, 14, 26, 0.95));
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 20px 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .hero-banner::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 30%, rgba(34, 211, 238, 0.08) 50%, transparent 70%);
+      animation: bannerSweep 5.5s ease-in-out infinite;
+    }
+    @keyframes bannerSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .hero-left { display: flex; align-items: center; gap: 18px; flex: 1 1 320px; z-index: 1; }
+    .hero-img {
+      width: 140px; height: 78px; object-fit: cover; border-radius: 14px;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease;
+    }
+    .hero-img:hover { transform: scale(1.04); }
+    .hero-links { display: flex; gap: 10px; flex-wrap: wrap; z-index: 1; }
+    .region-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+      background: rgba(99, 102, 241, 0.16); color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+    .act-group { display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn-xs {
+      padding: 6px 10px; font-size: 11.5px; border-radius: 9px;
+      background: rgba(255,255,255,0.05); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1); cursor: pointer; font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .btn-xs:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-1px); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 20px; position: relative; overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+    .stat-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
+    .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); }
+    .stat-val { font-size: 30px; font-weight: 800; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-val.emerald { color: var(--emerald); }
+    .stat-val.rose { color: var(--rose); }
+
+    /* Toolbar with Animated Search Bar */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .search-wrap {
+      position: relative; flex: 1 1 320px;
+      transition: transform 0.25s ease;
+    }
+    .search-wrap:focus-within { transform: scale(1.012); }
+    .search-icon {
+      position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); transition: color 0.25s ease; pointer-events: none;
+    }
+    .search-wrap:focus-within .search-icon { color: var(--cyan); }
+    .search-input {
+      width: 100%; padding: 13px 40px 13px 44px;
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 14px;
+      color: var(--text); font-family: inherit; font-size: 14px; outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .search-input:focus {
+      border-color: var(--cyan);
+      background: rgba(15, 22, 38, 0.92);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14), 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .search-clear {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.08); border: none; color: var(--muted);
+      width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+      display: none; place-items: center; font-size: 12px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .search-clear.show { display: grid; }
+    .search-clear:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+    .filter-pills { display: flex; gap: 8px; }
+    .pill {
+      padding: 8px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+      background: rgba(255,255,255,0.04); color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover { color: #fff; border-color: var(--border); }
+    .pill.active {
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--cyan); border-color: rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.18);
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--card); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; padding: 15px 20px; font-size: 11.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.02);
+    }
+    td {
+      padding: 15px 20px; font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    tbody tr {
+      transition: background 0.2s ease, transform 0.25s ease, opacity 0.25s ease;
+      animation: rowEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    tbody tr:hover { background: rgba(99, 102, 241, 0.08); }
+    @keyframes rowEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .uid-mono {
+      font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .badge-active { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.32); }
+    .badge-active .badge-dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .badge-expired { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32); }
+    .badge-expired .badge-dot { background: var(--rose); }
+
+    .empty-state {
+      text-align: center; padding: 54px 20px; color: var(--muted); font-size: 14px;
+    }
+
+    /* Login Box */
+    .login-wrap {
+      max-width: 420px; margin: 90px auto; padding: 32px 28px;
+      background: var(--card); backdrop-filter: blur(22px);
+      border: 1px solid var(--border); border-radius: 24px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+      text-align: center;
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .login-wrap h2 { font-size: 22px; font-weight: 800; margin: 14px 0 6px; }
+    .login-wrap p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+    .field-input {
+      width: 100%; padding: 13px 15px; border-radius: 13px;
+      background: rgba(6, 9, 18, 0.78); border: 1px solid var(--border);
+      color: #fff; font-family: inherit; font-size: 14px; outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .field-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 6, 14, 0.72);
+      backdrop-filter: blur(8px); display: none; place-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      width: 100%; max-width: 440px; padding: 26px;
+      background: #0d1220; border: 1px solid var(--border-glow);
+      border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+      animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+      background: rgba(255,255,255,0.06); color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      color: var(--cyan); border-color: var(--cyan); background: rgba(34, 211, 238, 0.12);
+    }
+    .custom-date-wrap {
+      margin-top: 8px; overflow: hidden; max-height: 0; opacity: 0;
+      transition: max-height 0.25s ease, opacity 0.22s ease;
+    }
+    .custom-date-wrap.open { max-height: 54px; opacity: 1; }
+
+    /* Custom Animated Dropdown */
+    .c-select { position: relative; user-select: none; }
+    .c-select-trigger {
+      width: 100%; padding: 12px 15px; border-radius: 13px;
+      background: rgba(6, 9, 18, 0.85); border: 1px solid var(--border);
+      color: #fff; font-size: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .c-select.open .c-select-trigger {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14);
+    }
+    .c-select-arrow { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); color: var(--muted); }
+    .c-select.open .c-select-arrow { transform: rotate(180deg); color: var(--cyan); }
+    .c-select-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 80;
+      background: #0d1324; border: 1px solid var(--border-glow); border-radius: 13px;
+      padding: 6px; max-height: 210px; overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      opacity: 0; transform: translateY(-6px) scale(0.98); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .c-select.open .c-select-menu {
+      opacity: 1; transform: translateY(0) scale(1); pointer-events: auto;
+    }
+    .c-select-opt {
+      padding: 9px 12px; border-radius: 9px; font-size: 13.5px; color: var(--text);
+      cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .c-select-opt:hover { background: rgba(34, 211, 238, 0.14); color: var(--cyan); }
+    .c-select-opt.selected { background: rgba(99, 102, 241, 0.22); color: #fff; font-weight: 600; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+    /* Toast */
+    .toast-box {
+      position: fixed; bottom: 24px; right: 24px; z-index: 90;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      padding: 12px 18px; border-radius: 13px; font-size: 13.5px; font-weight: 600;
+      background: rgba(14, 20, 36, 0.95); backdrop-filter: blur(12px);
+      border: 1px solid var(--cyan); color: #fff;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      animation: toastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast.err { border-color: var(--rose); color: #fda4af; }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateX(24px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  {% if not authed %}
+  <div class="login-wrap">
+    <div class="brand-icon" style="margin:0 auto;">E</div>
+    <h2>ENCRYPTEX BYPASS</h2>
+    <p>Enter admin password to manage whitelisted UIDs</p>
+    <form id="loginForm">
+      <div class="form-group" style="position:relative;">
+        <input id="loginPassword" type="password" class="field-input" style="padding-right:44px;" placeholder="Admin Password" required autofocus />
+        <button type="button" onclick="togglePwVis()" title="Show/Hide Password" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px; font-weight:600;">Show</button>
+      </div>
+      <label style="display:flex; align-items:center; gap:9px; font-size:13px; color:var(--muted); margin-bottom:14px; cursor:pointer; user-select:none;">
+        <input id="rememberPw" type="checkbox" style="width:16px; height:16px; accent-color:var(--cyan); cursor:pointer;" />
+        <span>Save password on this browser</span>
+      </label>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px;">
+        Unlock Whitelist Panel
+      </button>
+      <div style="margin-top:14px; font-size:11px; color:var(--muted); opacity:0.85;">
+        &#128274; PBKDF2-SHA256 Protected &bull; Rate-Limited Session
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">E</div>
+        <div>
+          <h1>ENCRYPTEX BYPASS</h1>
+          <p>UID Whitelist Control Panel &bull; Live Sync</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary" onclick="openSettingsModal()">Bypass Settings</button>
+        <button class="btn btn-ghost" onclick="copyFeedUrl()">Copy API URL</button>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <section class="hero-banner">
+      <div class="hero-left">
+        <img id="heroBannerImg" src="{{ settings.banner_url }}" alt="Encryptex Bypass" class="hero-img" />
+        <div>
+          <div style="font-size:15px; font-weight:800; color:#fff;">ENCRYPTEX BYPASS &bull; {{ settings.mail_ob }}</div>
+          <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Manage player UIDs, denied message, in-game mail &amp; banner</div>
+        </div>
+      </div>
+      <div class="hero-links">
+        <a id="heroDiscordLink" href="{{ settings.discord_url }}" target="_blank" class="btn btn-ghost" style="text-decoration:none;">Discord</a>
+        <a id="heroTiktokLink" href="{{ settings.tiktok_url }}" target="_blank" class="btn btn-ghost" style="text-decoration:none;">TikTok</a>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Whitelisted</div>
+        <div class="stat-val cyan" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Access</div>
+        <div class="stat-val emerald" id="statActive">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Expired</div>
+        <div class="stat-val rose" id="statExpired">0</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="searchInput" type="text" class="search-input" placeholder="Search by UID or player name..." oninput="onSearchInput()" />
+        <button id="searchClear" class="search-clear" onclick="clearSearch()">&times;</button>
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" onclick="setFilter('all', this)">All</button>
+        <button class="pill" onclick="setFilter('active', this)">Active</button>
+        <button class="pill" onclick="setFilter('expired', this)">Expired</button>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()" style="padding: 11px 18px;">+ Add UID</button>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Player UID</th>
+            <th>Player Name</th>
+            <th>Region</th>
+            <th>Expiry</th>
+            <th>Status</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="uidTableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">No matching UIDs found.</div>
+    </div>
+  </div>
+
+  <!-- Add/Edit UID Modal -->
+  <div id="uidModal" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal">
+      <h3>Add / Update Whitelist UID</h3>
+      <form id="uidForm">
+        <div class="form-group">
+          <label>Player UID (Numeric — Name Auto-Detected)</label>
+          <input id="inputUid" type="text" class="field-input" placeholder="e.g. 2491827364" required />
+        </div>
+        <div class="form-group">
+          <label>Region</label>
+          <input type="hidden" id="inputRegion" value="BD" />
+          <div class="c-select" id="regionDropdown">
+            <div class="c-select-trigger" onclick="toggleRegionDropdown()">
+              <span id="regionLabel">BD (Bangladesh)</span>
+              <svg class="c-select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <div class="c-select-menu">
+              <div class="c-select-opt selected" onclick="selectRegion('BD', 'BD (Bangladesh)', this)">BD (Bangladesh)</div>
+              <div class="c-select-opt" onclick="selectRegion('IND', 'IND (India)', this)">IND (India)</div>
+              <div class="c-select-opt" onclick="selectRegion('PK', 'PK (Pakistan)', this)">PK (Pakistan)</div>
+              <div class="c-select-opt" onclick="selectRegion('SG', 'SG (Singapore)', this)">SG (Singapore)</div>
+              <div class="c-select-opt" onclick="selectRegion('ID', 'ID (Indonesia)', this)">ID (Indonesia)</div>
+              <div class="c-select-opt" onclick="selectRegion('ME', 'ME (Middle East)', this)">ME (Middle East)</div>
+              <div class="c-select-opt" onclick="selectRegion('BR', 'BR (Brazil)', this)">BR (Brazil)</div>
+              <div class="c-select-opt" onclick="selectRegion('EU', 'EU (Europe)', this)">EU (Europe)</div>
+              <div class="c-select-opt" onclick="selectRegion('US', 'US (North America)', this)">US (North America)</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Expiry (YYYY-MM-DD or Lifetime)</label>
+          <input id="inputExpiry" type="text" class="field-input" value="Lifetime" required />
+          <div class="presets">
+            <button type="button" class="preset-btn active" onclick="setExpiryPreset(0, this)">Lifetime</button>
+            <button type="button" class="preset-btn" onclick="setExpiryPreset(7, this)">7 Days</button>
+            <button type="button" class="preset-btn" onclick="setExpiryPreset(30, this)">30 Days</button>
+            <button type="button" class="preset-btn" onclick="setExpiryPreset(90, this)">90 Days</button>
+            <button type="button" class="preset-btn" onclick="toggleCustomDate(this)">Custom Date</button>
+          </div>
+          <div id="customDateWrap" class="custom-date-wrap">
+            <input id="customDatePicker" type="date" class="field-input" style="padding:10px 12px;" onchange="applyCustomDate(this.value)" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeAddModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save UID</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bypass Settings Modal (Whitelist Message, Game Mail, Banner URL) -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal" style="max-width:620px; max-height:88vh; overflow-y:auto;">
+      <h3>Bypass Server Settings</h3>
+      <form id="settingsForm">
+        <div class="form-group">
+          <label>UID Whitelist Denied Toast Message (Use {UID} for Player UID)</label>
+          <input id="cfgToastDenied" type="text" class="field-input" value="{{ settings.toast_denied_template }}" />
+        </div>
+        <div class="form-group">
+          <label>Detailed Denied Popup Message</label>
+          <textarea id="cfgDeniedTemplate" rows="2" class="field-input">{{ settings.denied_template }}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Lobby / Hippo Banner Text</label>
+          <input id="cfgHippoText" type="text" class="field-input" value="{{ settings.hippo_banner_text }}" />
+        </div>
+        <div class="form-group">
+          <label>In-Game Splash Banner Image URL</label>
+          <input id="cfgBannerUrl" type="url" class="field-input" value="{{ settings.banner_url }}" oninput="document.getElementById('cfgBannerPreview').src=this.value" />
+          <img id="cfgBannerPreview" src="{{ settings.banner_url }}" alt="Banner Preview" style="margin-top:8px; width:100%; max-height:130px; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />
+        </div>
+        <div class="form-group">
+          <label>In-Game Mail Subject</label>
+          <input id="cfgMailTitle" type="text" class="field-input" value="{{ settings.mail_title }}" />
+        </div>
+        <div class="form-group">
+          <label>In-Game Mail Body</label>
+          <textarea id="cfgMailBody" rows="4" class="field-input">{{ settings.mail_body }}</textarea>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>OB Version</label>
+            <input id="cfgMailOb" type="text" class="field-input" value="{{ settings.mail_ob }}" />
+          </div>
+          <div class="form-group">
+            <label>Discord URL</label>
+            <input id="cfgDiscordUrl" type="url" class="field-input" value="{{ settings.discord_url }}" />
+          </div>
+          <div class="form-group">
+            <label>TikTok URL</label>
+            <input id="cfgTiktokUrl" type="url" class="field-input" value="{{ settings.tiktok_url }}" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeSettingsModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    let allItems = [];
+    let currentFilter = 'all';
+
+    function toast(msg, isErr = false) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isErr ? ' err' : '');
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; el.style.transition = '0.25s'; }, 2400);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+      const savedPw = localStorage.getItem('encryptex_saved_pw');
+      if (savedPw) {
+        document.getElementById('loginPassword').value = savedPw;
+        document.getElementById('rememberPw').checked = true;
+      }
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const password = document.getElementById('loginPassword').value;
+        const remember = document.getElementById('rememberPw').checked;
+        if (remember) localStorage.setItem('encryptex_saved_pw', password);
+        else localStorage.removeItem('encryptex_saved_pw');
+
+        const res = await fetch('/api/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const out = await res.json().catch(() => ({}));
+        if (res.ok) location.reload();
+        else toast(out.error || 'Invalid admin password', true);
+      });
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      location.reload();
+    }
+
+    function copyFeedUrl() {
+      const url = window.location.origin + '/api/whitelist.json';
+      navigator.clipboard.writeText(url);
+      toast('Copied WHITELIST_URL: ' + url);
+    }
+
+    function animateCount(el, target) {
+      const start = parseInt(el.textContent || '0', 10);
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - t0) / 380);
+        el.textContent = Math.round(start + (target - start) * p);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    async function loadUids() {
+      const res = await fetch('/api/uids');
+      if (!res.ok) return;
+      const data = await res.json();
+      allItems = data.items || [];
+      const activeCount = allItems.filter(x => !x.expired).length;
+      const expiredCount = allItems.length - activeCount;
+      animateCount(document.getElementById('statTotal'), allItems.length);
+      animateCount(document.getElementById('statActive'), activeCount);
+      animateCount(document.getElementById('statExpired'), expiredCount);
+      renderTable();
+    }
+
+    function onSearchInput() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('searchClear').classList.toggle('show', val.length > 0);
+      renderTable();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      onSearchInput();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = allItems.filter(it => {
+        if (currentFilter === 'active' && it.expired) return false;
+        if (currentFilter === 'expired' && !it.expired) return false;
+        if (!q) return true;
+        return it.uid.toLowerCase().includes(q) || (it.name || '').toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById('uidTableBody');
+      const empty = document.getElementById('emptyState');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      filtered.forEach((it, idx) => {
+        const tr = document.createElement('tr');
+        tr.style.animationDelay = Math.min(idx * 35, 280) + 'ms';
+        tr.innerHTML = `
+          <td class="uid-mono">${escapeHtml(it.uid)}</td>
+          <td>${escapeHtml(it.name || 'Player')}</td>
+          <td><span class="region-tag">${escapeHtml(it.region || 'BD')}</span></td>
+          <td style="color:var(--muted); font-family:'JetBrains Mono', monospace; font-size:13px;">${escapeHtml(it.expiry)}</td>
+          <td>
+            <span class="badge ${it.expired ? 'badge-expired' : 'badge-active'}">
+              <span class="badge-dot"></span>${it.expired ? 'Expired' : 'Active'}
+            </span>
+          </td>
+          <td style="text-align:right;">
+            <div class="act-group">
+              <button class="btn-xs" onclick="extendUid('${escapeHtml(it.uid)}', 7)">+7d</button>
+              <button class="btn-xs" onclick="extendUid('${escapeHtml(it.uid)}', 30)">+30d</button>
+              <button class="btn-xs" onclick="expireUid('${escapeHtml(it.uid)}')">Expire</button>
+              <button class="btn btn-danger" onclick="deleteUid('${escapeHtml(it.uid)}')">Remove</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function openAddModal() {
+      document.getElementById('uidModal').classList.add('open');
+      setTimeout(() => document.getElementById('inputUid').focus(), 60);
+    }
+    function closeAddModal() {
+      document.getElementById('uidModal').classList.remove('open');
+    }
+
+    function toggleRegionDropdown() {
+      document.getElementById('regionDropdown').classList.toggle('open');
+    }
+
+    function selectRegion(val, label, optEl) {
+      document.getElementById('inputRegion').value = val;
+      document.getElementById('regionLabel').textContent = label;
+      document.querySelectorAll('.c-select-opt').forEach(o => o.classList.remove('selected'));
+      optEl.classList.add('selected');
+      document.getElementById('regionDropdown').classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('regionDropdown');
+      if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+    });
+
+    function setExpiryPreset(days, btn) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('customDateWrap').classList.remove('open');
+      if (days === 0) {
+        document.getElementById('inputExpiry').value = 'Lifetime';
+        return;
+      }
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      document.getElementById('inputExpiry').value = d.toISOString().slice(0, 10);
+    }
+
+    function toggleCustomDate(btn) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const wrap = document.getElementById('customDateWrap');
+      wrap.classList.toggle('open');
+      if (wrap.classList.contains('open')) {
+        const picker = document.getElementById('customDatePicker');
+        if (!picker.value) picker.value = new Date().toISOString().slice(0, 10);
+        document.getElementById('inputExpiry').value = picker.value;
+      }
+    }
+
+    function applyCustomDate(val) {
+      if (val) document.getElementById('inputExpiry').value = val;
+    }
+
+    const uidForm = document.getElementById('uidForm');
+    if (uidForm) {
+      uidForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const uid = document.getElementById('inputUid').value.trim();
+        const region = document.getElementById('inputRegion').value;
+        const expiry = document.getElementById('inputExpiry').value.trim();
+        const res = await fetch('/api/uids', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid, region, expiry })
+        });
+        const out = await res.json();
+        if (res.ok) {
+          toast('UID ' + uid + ' saved');
+          document.getElementById('inputUid').value = '';
+          closeAddModal();
+          loadUids();
+        } else {
+          toast(out.error || 'Failed to save UID', true);
+        }
+      });
+      loadUids();
+    }
+
+    async function extendUid(uid, days) {
+      const res = await fetch('/api/uids/' + encodeURIComponent(uid) + '/extend', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ days })
+      });
+      if (res.ok) {
+        toast('Extended ' + uid + ' by +' + days + ' days');
+        loadUids();
+      } else {
+        toast('Failed to extend UID', true);
+      }
+    }
+
+    async function expireUid(uid) {
+      const res = await fetch('/api/uids/' + encodeURIComponent(uid) + '/expire', { method: 'POST' });
+      if (res.ok) {
+        toast('Marked ' + uid + ' expired');
+        loadUids();
+      } else {
+        toast('Failed to expire UID', true);
+      }
+    }
+
+    function togglePwVis() {
+      const inp = document.getElementById('loginPassword');
+      const btn = event.target;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    const settingsForm = document.getElementById('settingsForm');
+    if (settingsForm) {
+      settingsForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          toast_denied_template: document.getElementById('cfgToastDenied').value,
+          denied_template: document.getElementById('cfgDeniedTemplate').value,
+          hippo_banner_text: document.getElementById('cfgHippoText').value,
+          banner_url: document.getElementById('cfgBannerUrl').value,
+          mail_title: document.getElementById('cfgMailTitle').value,
+          mail_body: document.getElementById('cfgMailBody').value,
+          mail_ob: document.getElementById('cfgMailOb').value,
+          discord_url: document.getElementById('cfgDiscordUrl').value,
+          tiktok_url: document.getElementById('cfgTiktokUrl').value,
+        };
+        const res = await fetch('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          document.getElementById('heroBannerImg').src = payload.banner_url;
+          document.getElementById('heroDiscordLink').href = payload.discord_url;
+          document.getElementById('heroTiktokLink').href = payload.tiktok_url;
+          toast('Bypass settings saved!');
+          closeSettingsModal();
+        } else {
+          toast('Failed to save settings', true);
+        }
+      });
+    }
+
+    async function deleteUid(uid) {
+      const res = await fetch('/api/uids/' + encodeURIComponent(uid), { method: 'DELETE' });
+      if (res.ok) {
+        toast('Removed UID ' + uid);
+        loadUids();
+      } else {
+        toast('Failed to remove UID', true);
+      }
+    }
+  </script>
+</body>
+</html>
