@@ -565,13 +565,13 @@
     </div>
   </div>
 
-  <!-- Bypass Settings Modal (Whitelist Message, Game Mail, Banner URL) -->
+  <!-- Bypass Settings Modal (Whitelist Message & Banner URL) -->
   <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
-    <div class="modal" style="max-width:620px; max-height:88vh; overflow-y:auto;">
-      <h3>Bypass Server Settings</h3>
+    <div class="modal" style="max-width:540px;">
+      <h3>Bypass Settings</h3>
       <form id="settingsForm">
         <div class="form-group">
-          <label>UID Whitelist Denied Toast Message (Use {UID} for Player UID)</label>
+          <label>UID Whitelist Denied Message (Use {UID} for Player UID)</label>
           <input id="cfgToastDenied" type="text" class="field-input" value="{{ settings.toast_denied_template }}" />
         </div>
         <div class="form-group">
@@ -579,35 +579,9 @@
           <textarea id="cfgDeniedTemplate" rows="2" class="field-input">{{ settings.denied_template }}</textarea>
         </div>
         <div class="form-group">
-          <label>Lobby / Hippo Banner Text</label>
-          <textarea id="cfgHippoText" rows="4" class="field-input">{{ settings.hippo_banner_text }}</textarea>
-        </div>
-        <div class="form-group">
           <label>In-Game Splash Banner Image URL</label>
           <input id="cfgBannerUrl" type="url" class="field-input" value="{{ settings.banner_url }}" oninput="document.getElementById('cfgBannerPreview').src=this.value" />
-          <img id="cfgBannerPreview" src="{{ settings.banner_url }}" alt="Banner Preview" style="margin-top:8px; width:100%; max-height:130px; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />
-        </div>
-        <div class="form-group">
-          <label>In-Game Mail Subject</label>
-          <input id="cfgMailTitle" type="text" class="field-input" value="{{ settings.mail_title }}" />
-        </div>
-        <div class="form-group">
-          <label>In-Game Mail Body</label>
-          <textarea id="cfgMailBody" rows="4" class="field-input">{{ settings.mail_body }}</textarea>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-          <div class="form-group">
-            <label>OB Version</label>
-            <input id="cfgMailOb" type="text" class="field-input" value="{{ settings.mail_ob }}" />
-          </div>
-          <div class="form-group">
-            <label>Discord URL</label>
-            <input id="cfgDiscordUrl" type="url" class="field-input" value="{{ settings.discord_url }}" />
-          </div>
-          <div class="form-group">
-            <label>TikTok URL</label>
-            <input id="cfgTiktokUrl" type="url" class="field-input" value="{{ settings.tiktok_url }}" />
-          </div>
+          <img id="cfgBannerPreview" src="{{ settings.banner_url }}" alt="Banner Preview" style="margin-top:8px; width:100%; max-height:140px; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" onclick="closeSettingsModal()">Cancel</button>
@@ -888,13 +862,7 @@
         const payload = {
           toast_denied_template: document.getElementById('cfgToastDenied').value,
           denied_template: document.getElementById('cfgDeniedTemplate').value,
-          hippo_banner_text: document.getElementById('cfgHippoText').value,
           banner_url: document.getElementById('cfgBannerUrl').value,
-          mail_title: document.getElementById('cfgMailTitle').value,
-          mail_body: document.getElementById('cfgMailBody').value,
-          mail_ob: document.getElementById('cfgMailOb').value,
-          discord_url: document.getElementById('cfgDiscordUrl').value,
-          tiktok_url: document.getElementById('cfgTiktokUrl').value,
         };
         const res = await fetch('/api/settings', {
           method: 'PUT',
@@ -903,8 +871,6 @@
         });
         if (res.ok) {
           document.getElementById('heroBannerImg').src = payload.banner_url;
-          document.getElementById('heroDiscordLink').href = payload.discord_url;
-          document.getElementById('heroTiktokLink').href = payload.tiktok_url;
           toast('Bypass settings saved!');
           closeSettingsModal();
         } else {

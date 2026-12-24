@@ -48,8 +48,8 @@ WHITELIST_FILE = os.path.join(DATA_DIR, "whitelist.json")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 
 DEFAULT_SETTINGS = {
-    "toast_denied_template": "[FF3B30][b]ACCESS DENIED[/b] [FFD700]{UID} [FFFFFF]NOT ON WHITELIST",
-    "denied_template": "[FF3B30][b]ACCESS DENIED[/b]\n\n[FFFFFF]YOUR UID [FFD700]{UID}[FFFFFF] IS NOT WHITELISTED.\n[FFFFFF]STATUS : [FF3B30]{REASON}\n\n[00E5FF][b]CONTACT ENCRYPT X BYPASS SUPPORT FOR ACCESS[/b]",
+    "toast_denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST",
+    "denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]\n[C8D2DC]CONTACT SUPPORT TO ACTIVATE ACCESS[-]",
     "hippo_banner_text": "[b][c][FFFFFF]◆  ENCRYPT X BYPASS  ◆[/c][/b]\n\n[00FF00][b]STATUS : WHITELISTED[/b]\n\n[FFFFFF]Thanks for using [b]Encrypt X Bypass[/b].\n[CCCCCC]Enjoy your mobile lobby & safe matches.",
     "banner_url": "https://i.ibb.co.com/Sw3ZsZ0B/ee13b39e-5957-45fa-9a55-25be27595f73.png",
     "mail_title": "[000000][C]WELCOME TO ENCRYPT X BYPASS",
