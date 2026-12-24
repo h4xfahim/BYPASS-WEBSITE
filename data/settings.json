@@ -1,10 +1,10 @@
 {
-  "toast_denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]",
-  "denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]\n[C8D2DC]CONTACT SUPPORT TO ACTIVATE ACCESS[-]",
-  "hippo_banner_text": "ENCRYPTEX BYPASS ACTIVE",
+  "toast_denied_template": "[FF3B30][b]ACCESS DENIED[/b] [FFD700]{UID} [FFFFFF]NOT ON WHITELIST",
+  "denied_template": "[FF3B30][b]ACCESS DENIED[/b]\n\n[FFFFFF]YOUR UID [FFD700]{UID}[FFFFFF] IS NOT WHITELISTED.\n[FFFFFF]STATUS : [FF3B30]{REASON}\n\n[00E5FF][b]CONTACT ENCRYPT X BYPASS SUPPORT FOR ACCESS[/b]",
+  "hippo_banner_text": "[b][c][FFFFFF]◆  ENCRYPT X BYPASS  ◆[/c][/b]\n\n[00FF00][b]STATUS : WHITELISTED[/b]\n\n[FFFFFF]Thanks for using [b]Encrypt X Bypass[/b].\n[CCCCCC]Enjoy your mobile lobby & safe matches.",
   "banner_url": "https://i.ibb.co.com/Sw3ZsZ0B/ee13b39e-5957-45fa-9a55-25be27595f73.png",
-  "mail_title": "[FFD700][B]ENCRYPTEX PROTECTION",
-  "mail_body": "Welcome to EncryptX Bypass!\n\nYour UID is verified and active.\nProtection status: Mobile emulation + Secure routing active.\n\nPlay safe and dominate!",
+  "mail_title": "[000000][C]WELCOME TO ENCRYPT X BYPASS",
+  "mail_body": "[000000][b][c]#1 ENCRYPT X BYPASS SERVER[/c][/b]\n\n[000000][b]Play as a Mobile Player[/b]\n[111111]Appear as a genuine mobile player in all your matches and lobbies.\n\n[000000][b]BR / CS Fully Working[/b]\n[111111]Battle Royale & Clash Squad modes are fully supported and stable.\n\n[000000][b]No Blacklist / No Ban[/b]\n[111111]100% safe from bans and blacklists with our high-end protections.\n\n[000000][b]Dominate with Encrypt X Bypass[/b]\n[111111]Seamless matchmaking, zero detection, and absolute security.",
   "mail_ob": "OB56",
   "discord_url": "https://discord.gg/ae9NXWdTpm",
   "tiktok_url": "https://www.tiktok.com/@encryptx.official"

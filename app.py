@@ -48,12 +48,22 @@ WHITELIST_FILE = os.path.join(DATA_DIR, "whitelist.json")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 
 DEFAULT_SETTINGS = {
-    "toast_denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]",
-    "denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]\n[C8D2DC]CONTACT SUPPORT TO ACTIVATE ACCESS[-]",
-    "hippo_banner_text": "ENCRYPTEX BYPASS ACTIVE",
+    "toast_denied_template": "[FF3B30][b]ACCESS DENIED[/b] [FFD700]{UID} [FFFFFF]NOT ON WHITELIST",
+    "denied_template": "[FF3B30][b]ACCESS DENIED[/b]\n\n[FFFFFF]YOUR UID [FFD700]{UID}[FFFFFF] IS NOT WHITELISTED.\n[FFFFFF]STATUS : [FF3B30]{REASON}\n\n[00E5FF][b]CONTACT ENCRYPT X BYPASS SUPPORT FOR ACCESS[/b]",
+    "hippo_banner_text": "[b][c][FFFFFF]◆  ENCRYPT X BYPASS  ◆[/c][/b]\n\n[00FF00][b]STATUS : WHITELISTED[/b]\n\n[FFFFFF]Thanks for using [b]Encrypt X Bypass[/b].\n[CCCCCC]Enjoy your mobile lobby & safe matches.",
     "banner_url": "https://i.ibb.co.com/Sw3ZsZ0B/ee13b39e-5957-45fa-9a55-25be27595f73.png",
-    "mail_title": "[FFD700][B]ENCRYPTEX PROTECTION",
-    "mail_body": "Welcome to EncryptX Bypass!\n\nYour UID is verified and active.\nProtection status: Mobile emulation + Secure routing active.\n\nPlay safe and dominate!",
+    "mail_title": "[000000][C]WELCOME TO ENCRYPT X BYPASS",
+    "mail_body": (
+        "[000000][b][c]#1 ENCRYPT X BYPASS SERVER[/c][/b]\n\n"
+        "[000000][b]Play as a Mobile Player[/b]\n"
+        "[111111]Appear as a genuine mobile player in all your matches and lobbies.\n\n"
+        "[000000][b]BR / CS Fully Working[/b]\n"
+        "[111111]Battle Royale & Clash Squad modes are fully supported and stable.\n\n"
+        "[000000][b]No Blacklist / No Ban[/b]\n"
+        "[111111]100% safe from bans and blacklists with our high-end protections.\n\n"
+        "[000000][b]Dominate with Encrypt X Bypass[/b]\n"
+        "[111111]Seamless matchmaking, zero detection, and absolute security."
+    ),
     "mail_ob": "OB56",
     "discord_url": "https://discord.gg/ae9NXWdTpm",
     "tiktok_url": "https://www.tiktok.com/@encryptx.official",
@@ -276,44 +286,79 @@ def _pb_str(field_num: int, s: str) -> bytes:
 
 
 def _build_splash_proto_hex(banner_url: str, discord_url: str) -> str:
-    now = int(time.time())
-    entry = b"".join([
-        _pb_varint(1, 1001),
-        _pb_varint(2, 1),
-        _pb_varint(3, now - 86400),
-        _pb_varint(4, now + 86400 * 30),
-        _pb_varint(5, 1),
-        _pb_str(6, "EncryptX Bypass"),
-        _pb_str(7, banner_url),
-        _pb_str(8, discord_url),
-        _pb_varint(9, 1),
+    inner = b"".join([
+        _pb_bytes(1, _pb_varint(10, 75)),
+        _pb_str(2, "default"),
+        _pb_varint(3, 2301522512),
+        _pb_str(4, "BYPASS BANNER"),
+        _pb_varint(5, 2312052512),
+        _pb_varint(6, 1747965600),
+        _pb_varint(7, 1937324519),
+        _pb_str(8, banner_url),
+        _pb_str(10, discord_url),
+        _pb_varint(17, 1),
+        _pb_varint(27, 1),
     ])
-    return _pb_bytes(1, entry).hex()
+    sub = _pb_bytes(1, inner)
+    root = _pb_bytes(2, sub)
+    return root.hex()
 
 
-def _build_mail_item_bytes(cfg: dict) -> bytes:
-    now = int(time.time())
+def _build_mail_item_bytes(cfg: dict, now_ts: int, send_ts: int, exp_ts: int) -> bytes:
+    mail_id = 2009000000000000000 + (now_ts % 1000000)
     full_body = (
         f"{cfg['mail_body']}\n\n"
-        f"Version: {cfg['mail_ob']}\n"
-        f"Discord: {cfg['discord_url']}\n"
-        f"TikTok: {cfg['tiktok_url']}"
+        f"[111111][b]Discord:[/b] [000000][url={cfg['discord_url']}][u]Click Here[/u][/url]\n"
+        f"[111111][b]TikTok:[/b] [000000][url={cfg['tiktok_url']}][u]Click Here[/u][/url]"
     )
     return b"".join([
-        _pb_varint(1, 999900001),
-        _pb_varint(2, 1),
-        _pb_varint(3, 1),
-        _pb_varint(4, now - 60),
-        _pb_varint(5, now + 86400 * 30),
-        _pb_str(6, "EncryptX System"),
-        _pb_str(7, cfg["mail_title"]),
-        _pb_str(8, full_body),
-        _pb_str(9, "Open Discord"),
-        _pb_str(10, cfg["discord_url"]),
-        _pb_varint(11, 1),
-        _pb_varint(12, 0),
-        _pb_varint(14, 1),
+        _pb_varint(1, mail_id),
+        _pb_varint(2, 0),
+        _pb_str(3, cfg["mail_title"]),
+        _pb_str(4, full_body),
+        _pb_varint(7, send_ts),
+        _pb_varint(8, 0),
+        _pb_varint(9, 1),
+        _pb_str(11, cfg["mail_ob"]),
+        _pb_varint(15, exp_ts),
     ])
+
+
+def _build_fallback_mail_proto_hex(cfg: dict, now_ts: int, send_ts: int, exp_ts: int) -> str:
+    r1 = _pb_varint(1, 2000000000) + _pb_varint(2, 40)
+    r2 = _pb_varint(1, 500000003) + _pb_varint(2, 1)
+    f6_1 = _pb_bytes(1, _pb_bytes(1, _pb_bytes(1, r1) + _pb_bytes(1, r2)))
+    item1 = b"".join([
+        _pb_varint(1, 2008560216230987800),
+        _pb_varint(2, 8),
+        _pb_bytes(6, f6_1),
+        _pb_varint(7, send_ts),
+        _pb_str(11, cfg["mail_ob"]),
+        _pb_varint(15, exp_ts),
+    ])
+
+    r3 = _pb_varint(1, 907105114) + _pb_varint(2, 1) + _pb_varint(3, 259200) + _pb_varint(6, 259200)
+    f6_2 = _pb_bytes(1, _pb_bytes(1, _pb_bytes(1, r3)))
+    item2 = b"".join([
+        _pb_varint(1, 2008278233168644000),
+        _pb_varint(2, 7),
+        _pb_bytes(6, f6_2),
+        _pb_varint(7, send_ts),
+        _pb_str(11, cfg["mail_ob"]),
+        _pb_varint(15, exp_ts),
+    ])
+
+    item3 = _build_mail_item_bytes(cfg, now_ts, send_ts, exp_ts)
+    return b"".join([
+        _pb_bytes(1, item1),
+        _pb_bytes(1, item2),
+        _pb_bytes(1, item3),
+    ]).hex()
+
+
+def _build_fake_ban_hex(now_ts: int) -> str:
+    blacklist_info = _pb_varint(1, 1) + _pb_varint(2, 86400) + _pb_varint(3, now_ts)
+    return (_pb_str(10, "http://82.26.74.193:9005") + _pb_bytes(12, blacklist_info)).hex()
 
 
 # --- Web UI & Auth Routes ---
@@ -427,14 +472,18 @@ def api_edge_game_content():
         return jsonify({"ok": False, "error": "invalid_signature"}), 403
 
     cfg = load_settings()
-    mail_bytes = _build_mail_item_bytes(cfg)
+    now_ts = int(time.time())
+    send_ts = now_ts - 3600
+    exp_ts = now_ts + 30 * 86400
+    mail_bytes = _build_mail_item_bytes(cfg, now_ts, send_ts, exp_ts)
     payload = json.dumps({
         "splash_proto_hex": _build_splash_proto_hex(cfg["banner_url"], cfg["discord_url"]),
         "custom_mail_item_hex": mail_bytes.hex(),
-        "fallback_mail_proto_hex": _pb_bytes(1, mail_bytes).hex(),
+        "fallback_mail_proto_hex": _build_fallback_mail_proto_hex(cfg, now_ts, send_ts, exp_ts),
         "hippo_banner_text": cfg["hippo_banner_text"],
         "denied_template": cfg["denied_template"],
         "toast_denied_template": cfg["toast_denied_template"],
+        "fake_ban_hex": _build_fake_ban_hex(now_ts),
     })
     return jsonify({"ok": True, "data": _aes128_cbc_encrypt_hex(EDGE_AES_KEY, payload)})
 
