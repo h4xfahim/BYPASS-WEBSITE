@@ -6,6 +6,7 @@ import os
 import secrets
 import shutil
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 from functools import wraps
@@ -83,6 +84,10 @@ def _ensure_data_dir():
                 shutil.copy2(src, dst)
 
 
+CF_KV_URL = os.environ.get("CF_KV_URL", "https://bypass-protection.encryptx-guard.workers.dev/api/v1/admin/kv")
+CF_KV_KEY = os.environ.get("CF_KV_KEY", "EncXPublish2026_SecretKey!")
+
+
 def _kv_config():
     url = os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL")
     token = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN")
@@ -91,40 +96,70 @@ def _kv_config():
 
 def _kv_get(key: str):
     url, token = _kv_config()
-    if not url:
-        return None
-    try:
-        req = urllib.request.Request(
-            f"{url}/get/{key}",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        with urllib.request.urlopen(req, timeout=3) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-            raw = payload.get("result")
-            return json.loads(raw) if isinstance(raw, str) else raw
-    except Exception:
-        return None
+    if url:
+        try:
+            req = urllib.request.Request(
+                f"{url}/get/{key}",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                raw = payload.get("result")
+                return json.loads(raw) if isinstance(raw, str) else raw
+        except Exception:
+            pass
+    if CF_KV_URL and CF_KV_KEY:
+        try:
+            req = urllib.request.Request(
+                f"{CF_KV_URL}?key={urllib.parse.quote(key)}",
+                headers={"X-Admin-Key": CF_KV_KEY, "User-Agent": "EncryptexPanel/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                if payload.get("ok"):
+                    return payload.get("value")
+        except Exception:
+            pass
+    return None
 
 
 def _kv_set(key: str, value):
     url, token = _kv_config()
-    if not url:
-        return False
-    try:
-        body = json.dumps(["SET", key, json.dumps(value, ensure_ascii=False)]).encode("utf-8")
-        req = urllib.request.Request(
-            url,
-            data=body,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=3) as resp:
-            return resp.status == 200
-    except Exception:
-        return False
+    if url:
+        try:
+            body = json.dumps(["SET", key, json.dumps(value, ensure_ascii=False)]).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                if resp.status == 200:
+                    return True
+        except Exception:
+            pass
+    if CF_KV_URL and CF_KV_KEY:
+        try:
+            body = json.dumps({"key": key, "value": value}, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                CF_KV_URL,
+                data=body,
+                headers={
+                    "X-Admin-Key": CF_KV_KEY,
+                    "Content-Type": "application/json",
+                    "User-Agent": "EncryptexPanel/1.0",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status == 200
+        except Exception:
+            pass
+    return False
 
 
 def _gh_sync(rel_path: str, data_obj=None):
