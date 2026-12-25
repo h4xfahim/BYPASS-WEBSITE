@@ -67,6 +67,9 @@ DEFAULT_SETTINGS = {
     "mail_ob": "OB56",
     "discord_url": "https://discord.gg/ae9NXWdTpm",
     "tiktok_url": "https://www.tiktok.com/@encryptx.official",
+    "free_access_mode": "false",
+    "free_usernames": "",
+    "free_expires_at": "",
 }
 
 
@@ -429,6 +432,27 @@ def api_update_settings():
 
 
 # --- Edge Client APIs ---
+@app.route("/api/v1/free-config", methods=["POST"])
+def api_edge_free_config():
+    data = request.get_json(silent=True) or {}
+    ts = int(data.get("ts") or 0)
+    sig = str(data.get("sig", "")).strip()
+    if not ts or not sig:
+        return jsonify({"ok": False, "error": "missing_fields"}), 400
+    if abs(int(time.time()) - ts) > 300:
+        return jsonify({"ok": False, "error": "timestamp_skew"}), 403
+    expected = _hmac_sha256_hex(EDGE_HMAC_KEY, f"free-config|{ts}")
+    if not hmac.compare_digest(sig.lower(), expected.lower()):
+        return jsonify({"ok": False, "error": "invalid_signature"}), 403
+    cfg = load_settings()
+    payload = json.dumps({
+        "free_access_mode": str(cfg.get("free_access_mode", "false")).lower(),
+        "free_usernames": str(cfg.get("free_usernames", "")),
+        "free_expires_at": str(cfg.get("free_expires_at", "")),
+    })
+    return jsonify({"ok": True, "data": _aes128_cbc_encrypt_hex(EDGE_AES_KEY, payload)})
+
+
 @app.route("/api/v1/whitelist/check", methods=["POST"])
 def api_edge_whitelist_check():
     data = request.get_json(silent=True) or {}

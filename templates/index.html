@@ -583,6 +583,25 @@
           <input id="cfgBannerUrl" type="url" class="field-input" value="{{ settings.banner_url }}" oninput="document.getElementById('cfgBannerPreview').src=this.value" />
           <img id="cfgBannerPreview" src="{{ settings.banner_url }}" alt="Banner Preview" style="margin-top:8px; width:100%; max-height:140px; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />
         </div>
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <label style="font-size:13px; font-weight:700; color:var(--cyan);">Free User Mode (Skip UID Whitelist)</label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
+              <input id="cfgFreeMode" type="checkbox" {% if settings.free_access_mode == 'true' %}checked{% endif %} style="width:16px; height:16px; accent-color:var(--emerald);" />
+              <span>Enable Free Access</span>
+            </label>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Free Panel Username(s) (comma-separated, blank = all)</label>
+              <input id="cfgFreeUsers" type="text" class="field-input" placeholder="e.g. free" value="{{ settings.free_usernames }}" />
+            </div>
+            <div class="form-group">
+              <label>Free Mode Expiry (YYYY-MM-DD, blank = no limit)</label>
+              <input id="cfgFreeExpiry" type="text" class="field-input" placeholder="YYYY-MM-DD or blank" value="{{ settings.free_expires_at }}" />
+            </div>
+          </div>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" onclick="closeSettingsModal()">Cancel</button>
           <button type="submit" class="btn btn-primary">Save Settings</button>
@@ -863,6 +882,9 @@
           toast_denied_template: document.getElementById('cfgToastDenied').value,
           denied_template: document.getElementById('cfgDeniedTemplate').value,
           banner_url: document.getElementById('cfgBannerUrl').value,
+          free_access_mode: document.getElementById('cfgFreeMode').checked ? 'true' : 'false',
+          free_usernames: document.getElementById('cfgFreeUsers').value.trim(),
+          free_expires_at: document.getElementById('cfgFreeExpiry').value.trim(),
         };
         const res = await fetch('/api/settings', {
           method: 'PUT',
