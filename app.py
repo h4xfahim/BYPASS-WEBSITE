@@ -50,7 +50,7 @@ SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 DEFAULT_SETTINGS = {
     "toast_denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST",
     "denied_template": "[FF2E2E]ACCESS DENIED[-] | UID [FFD700]{UID}[-] [FFFFFF]NOT ON WHITELIST[-]\n[C8D2DC]CONTACT SUPPORT TO ACTIVATE ACCESS[-]",
-    "hippo_banner_text": "[00E5FF][b]ENCRYPT X BYPASS[/b][-] | [00FF00][b]STATUS: WHITELISTED[/b][-]\n[FFFFFF]Thanks for using [FFD700][b]Encrypt X Bypass[/b][-].\n[CBD5E1]Enjoy your [00E5FF][b]Mobile Lobby[/b][-] & [00FF00][b]Safe Matches[/b][-]!",
+    "hippo_banner_text": "[b][c][00E5FF]---[-]  [FFFFFF]ENCRYPT X BYPASS[-]  [00E5FF]---[-][/c][/b]\n\n[00FF00][b]STATUS : WHITELISTED[/b][-]\n\n[FFFFFF]Thanks for using [FFD700][b]Encrypt X Bypass[/b][-].\n[CCCCCC]Enjoy your [00E5FF]Mobile Lobby[-] & [00FF00]Safe Matches[-]!",
     "banner_url": "https://i.ibb.co.com/Sw3ZsZ0B/ee13b39e-5957-45fa-9a55-25be27595f73.png",
     "mail_title": "[000000][C]WELCOME TO ENCRYPT X BYPASS",
     "mail_body": (
@@ -484,7 +484,7 @@ def api_edge_game_content():
         "denied_template": cfg["denied_template"],
         "toast_denied_template": cfg["toast_denied_template"],
         "fake_ban_hex": _build_fake_ban_hex(now_ts),
-    })
+    }, ensure_ascii=False)
     return jsonify({"ok": True, "data": _aes128_cbc_encrypt_hex(EDGE_AES_KEY, payload)})
 
 
